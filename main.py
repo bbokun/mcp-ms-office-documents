@@ -99,6 +99,7 @@ class PowerPointSlide(BaseModel):
 async def create_excel_document(
     markdown_content: Annotated[str, Field(description="Markdown content containing tables, headers, and formulas. Use '## Sheet: Sheet Name' to create multiple worksheets. Use T1.B[0] for cross-table references and B[0] for current row references. Use SheetName!T1.B[0] for cross-sheet references (resolves to SheetName!B2 in Excel). ALWAYS use [0], [1], [2] notation, NEVER use absolute row numbers like B2, B3. Do NOT count table header as first row, first row has index [0]. Supports cell formatting: **bold**, *italic*.")],
     file_name: Annotated[Optional[str], Field(description="Custom filename for the output file (without extension). If not provided, a unique identifier will be used.", default=None)] = None,
+    storage_path: Annotated[Optional[str], Field(description="Optional path prefix within the storage bucket, e.g. 'job123/task456'. Must only contain [A-Za-z0-9_/-]; no absolute paths, no '..'. The server may also apply a deployment-level prefix via the STORAGE_PATH_PREFIX env var.", default=None)] = None,
 ) -> str:
     """
     Converts markdown to Excel with advanced formula support.
@@ -107,7 +108,7 @@ async def create_excel_document(
     logger.info("Converting markdown to Excel document")
 
     try:
-        result = markdown_to_excel(markdown_content, file_name=file_name)
+        result = markdown_to_excel(markdown_content, file_name=file_name, storage_path=storage_path)
         logger.info("Excel document uploaded successfully")
         return result
     except Exception as e:
@@ -162,6 +163,7 @@ async def create_word_document(
     footer_text: Annotated[Optional[str], Field(description="Text for document footer (bottom of every page). Use {page} for auto page number, {pages} for total pages.", default=None)] = None,
     include_toc: Annotated[Optional[bool], Field(description="If true, inserts a Table of Contents at the beginning of the document. The TOC updates automatically when opened in Word.", default=False)] = False,
     file_name: Annotated[Optional[str], Field(description="Custom filename for the output file (without extension). If not provided, a unique identifier will be used.", default=None)] = None,
+    storage_path: Annotated[Optional[str], Field(description="Optional path prefix within the storage bucket, e.g. 'job123/task456'. Must only contain [A-Za-z0-9_/-]; no absolute paths, no '..'. The server may also apply a deployment-level prefix via the STORAGE_PATH_PREFIX env var.", default=None)] = None,
 ) -> str:
     """
     Converts markdown to professionally formatted Word document.
@@ -180,6 +182,7 @@ async def create_word_document(
             footer_text=footer_text,
             include_toc=include_toc or False,
             file_name=file_name,
+            storage_path=storage_path,
         )
         logger.info("Word document uploaded successfully")
         return result
@@ -213,13 +216,14 @@ All slides support optional 'speaker_notes': str field."""
         description="Aspect ratio: '16:9' (widescreen) or '4:3' (traditional)"
     )] = "16:9",
     file_name: Annotated[Optional[str], Field(description="Custom filename for the output file (without extension). If not provided, a unique identifier will be used.", default=None)] = None,
+    storage_path: Annotated[Optional[str], Field(description="Optional path prefix within the storage bucket, e.g. 'job123/task456'. Must only contain [A-Za-z0-9_/-]; no absolute paths, no '..'. The server may also apply a deployment-level prefix via the STORAGE_PATH_PREFIX env var.", default=None)] = None,
 ) -> str:
     """Creates PowerPoint presentations with structured slide models and professional templates."""
 
     logger.info(f"Creating PowerPoint presentation with {len(slides)} slides in {format} format")
 
     try:
-        result = create_presentation(slides, format, file_name=file_name)
+        result = create_presentation(slides, format, file_name=file_name, storage_path=storage_path)
         logger.info(f"PowerPoint presentation created: {result}")
         return result
     except Exception as e:
@@ -241,6 +245,7 @@ async def create_email_draft(
     priority: Annotated[str, Field(description="Email priority: 'low', 'normal', or 'high'", default="normal")],
     language: Annotated[str, Field(description="Language code for proofreading in Outlook (e.g., 'cs-CZ' for Czech, 'en-US' for English, 'de-DE' for German, 'sk-SK' for Slovak)", default="cs-CZ")],
     file_name: Annotated[Optional[str], Field(description="Custom filename for the output file (without extension). If not provided, a unique identifier will be used.", default=None)] = None,
+    storage_path: Annotated[Optional[str], Field(description="Optional path prefix within the storage bucket, e.g. 'job123/task456'. Must only contain [A-Za-z0-9_/-]; no absolute paths, no '..'. The server may also apply a deployment-level prefix via the STORAGE_PATH_PREFIX env var.", default=None)] = None,
 ) -> str:
     """
     Creates professional email drafts in EML format with preset styling and language settings.
@@ -258,6 +263,7 @@ async def create_email_draft(
             priority=priority,
             language=language,
             file_name=file_name,
+            storage_path=storage_path,
         )
         logger.info(f"Email draft created: {result}")
         return result
@@ -274,6 +280,7 @@ async def create_email_draft(
 async def create_xml_document(
     xml_content: Annotated[str, Field(description="Complete, well-formed XML content. Must be valid XML with proper opening and closing tags.")],
     file_name: Annotated[Optional[str], Field(description="Custom filename for the output file (without extension). If not provided, a unique identifier will be used.", default=None)] = None,
+    storage_path: Annotated[Optional[str], Field(description="Optional path prefix within the storage bucket, e.g. 'job123/task456'. Must only contain [A-Za-z0-9_/-]; no absolute paths, no '..'. The server may also apply a deployment-level prefix via the STORAGE_PATH_PREFIX env var.", default=None)] = None,
 ) -> str:
     """
     Creates an XML file from provided XML content.
@@ -283,7 +290,7 @@ async def create_xml_document(
     logger.info("Creating XML file")
 
     try:
-        result = create_xml_file(xml_content, file_name=file_name)
+        result = create_xml_file(xml_content, file_name=file_name, storage_path=storage_path)
         logger.info("XML file created successfully.")
         return result
     except Exception as e:

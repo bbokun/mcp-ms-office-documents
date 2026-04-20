@@ -54,7 +54,7 @@ def validate_xml(xml_content: str) -> Tuple[bool, str]:
         return False, f"Unexpected error during XML validation: {str(e)}"
 
 
-def create_xml_file(xml_content: str, file_name: str | None = None) -> str:
+def create_xml_file(xml_content: str, file_name: str | None = None, storage_path: str | None = None) -> str:
     """Create an XML file from the provided XML content.
 
     Validates that the content is well-formed XML before saving.
@@ -101,7 +101,7 @@ def create_xml_file(xml_content: str, file_name: str | None = None) -> str:
 
         try:
             # Upload the file
-            result = upload_file(file_object, "xml", filename=file_name)
+            result = upload_file(file_object, "xml", filename=file_name, storage_path=storage_path)
             logger.info("XML file uploaded successfully")
             return result
         finally:

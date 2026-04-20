@@ -46,6 +46,8 @@ Just ask your AI to _"create a sales presentation"_ or _"draft a welcome email"_
 
 All tools accept an optional **`file_name`** parameter. When provided, the output file will use that name (without extension) instead of a randomly generated identifier.
 
+All tools also accept an optional **`storage_path`** parameter (e.g. `"jobs/123/task-7"`) that becomes a folder-like prefix inside the storage bucket, so AI callers can group related outputs together. Allowed characters: `[A-Za-z0-9_/-]`. Paths with `..`, leading `/`, or other characters are rejected. Combine with the `STORAGE_PATH_PREFIX` deployment env var (below) to enforce a tenant- or service-wide root prefix.
+
 **Bonus — Dynamic Templates:**
 
 - 📧 **Reusable Email Templates** — Define parameterized email layouts in YAML. Each becomes its own tool with typed arguments (e.g., `first_name`, `promo_code`).
@@ -99,6 +101,7 @@ The server is configured through environment variables in your `.env` file.
 | `API_KEY` | Protect the server with an API key (see Authentication below) | _(disabled)_ |
 | `UPLOAD_STRATEGY` | Where to save files: `LOCAL`, `S3`, `GCS`, `AZURE`, `MINIO` | `LOCAL` |
 | `SIGNED_URL_EXPIRES_IN` | How long cloud download links stay valid (seconds) | `3600` |
+| `STORAGE_PATH_PREFIX` | Deployment-level folder prefix prepended to every generated object key (e.g. `titan/`). Combined with a tool's per-call `storage_path` argument when both are supplied. Only `[A-Za-z0-9_/-]` characters are allowed. | _(empty — bucket root)_ |
 
 <details>
 <summary><strong>🔐 Authentication</strong></summary>

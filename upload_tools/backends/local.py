@@ -13,8 +13,9 @@ def upload_to_local_folder(file_object, file_name: str):
     """
     # Fixed working upload folder (relative to the process CWD)
     save_dir = os.path.join(os.getcwd(), "output")
-    os.makedirs(save_dir, exist_ok=True)
     save_path = os.path.join(save_dir, file_name)
+    # Ensure parent dirs exist when file_name carries a storage_path prefix.
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
 
     try:
         file_object.seek(0)
